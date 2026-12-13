@@ -1,0 +1,12 @@
+# 运行期产物
+host.log
+*.log
+stop-watch.flag
+*.tmp
+# 用户数据 / 备份（红线）
+backup_sqlite/
+config.json
+# 系统垃圾
+Thumbs.db
+desktop.ini
+.DS_Store

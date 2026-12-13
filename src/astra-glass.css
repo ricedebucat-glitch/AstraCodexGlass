@@ -1,0 +1,340 @@
+/* AstraCodexGlass v14 — Dual-Personality Museum Spec (Co-designed with GPT-6.3 Astra)
+   - Night Mode (黑龙王): 10/10 full-bleed outward-feathered obsidian stargaze (88px left / 44px top)
+   - Day Mode (白龙王 · 方向 A): Right-side ~60% gallery float with wide silky fade into pure Codex white
+     -> Left sidebar, top titlebar, and left/center workspace stay 100% pure native Codex Light white!
+   - Settings Route: opacity: 0 + video.pause() -> 100% crisp native Settings, 0% GPU/CPU video overhead */
+:root {
+  --astra-shell-bg: #ffffff;
+  --astra-main-left: 340px;
+  --astra-main-top: 44px;
+  --astra-veil-alpha: 0.06;
+  --astra-day-brightness: 1.02;
+  --astra-video-blur: 0px;
+  --astra-video-opacity: 1;
+}
+
+/* Isolate #root stacking context so z-index:-1 sits above html/body & strictly behind ALL native UI/Radix portals */
+html[data-astra-glass="active"] #root {
+  isolation: isolate !important;
+}
+
+/* Night Mode: borderless transparent sidebar so outward dark feather glides seamlessly into sidebar margin */
+html[data-astra-glass="active"][data-astra-theme="night"] aside.app-shell-left-panel,
+html[data-astra-glass="active"][data-astra-theme="night"] [data-app-shell-workspace-row] > aside {
+  border-right-color: transparent !important;
+  box-shadow: none !important;
+  background-color: transparent !important;
+}
+
+/* Clear ONLY the structural pointer-events-none right-pane backdrop & main surface (never composer/dialogs/sidebar!) */
+html[data-astra-glass="active"]:not([data-astra-route="settings"]) div.pointer-events-none.absolute.inset-y-0.end-0.bg-surface,
+html[data-astra-glass="active"]:not([data-astra-route="settings"]) div.pointer-events-none[class*="rounded-s-xl"][class*="bg-surface"],
+html[data-astra-glass="active"]:not([data-astra-route="settings"]) [data-astra-backdrop="1"],
+html[data-astra-glass="active"]:not([data-astra-route="settings"]) [data-astra-main-col="1"],
+html[data-astra-glass="active"]:not([data-astra-route="settings"]) #root main,
+html[data-astra-glass="active"]:not([data-astra-route="settings"]) main:is(.main-surface, [data-app-shell-main-surface], [class*="MainContentSurface"]) {
+  border: 0 !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* =====================================================================
+   BASE VIDEO CONTAINER
+   ===================================================================== */
+#astra-main-bg {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: max(0px, calc(var(--astra-main-left, 340px) - 88px)) !important;
+  z-index: -1 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  transition: opacity 220ms ease !important;
+}
+
+/* NIGHT MODE: Full-bleed outward GPU mask-image feathering (88px left into sidebar, 44px up into topbar) */
+html[data-astra-glass="active"][data-astra-theme="night"] #astra-main-bg {
+  left: max(0px, calc(var(--astra-main-left, 340px) - 88px)) !important;
+  -webkit-mask-image:
+    linear-gradient(90deg,
+      transparent 0px,
+      rgb(0 0 0 / 0.10) 20px,
+      rgb(0 0 0 / 0.46) 48px,
+      rgb(0 0 0 / 0.86) 74px,
+      #000 92px),
+    linear-gradient(180deg,
+      transparent 0px,
+      rgb(0 0 0 / 0.14) 14px,
+      rgb(0 0 0 / 0.62) 28px,
+      rgb(0 0 0 / 0.94) 38px,
+      #000 44px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg,
+      transparent 0px,
+      rgb(0 0 0 / 0.10) 20px,
+      rgb(0 0 0 / 0.46) 48px,
+      rgb(0 0 0 / 0.86) 74px,
+      #000 92px),
+    linear-gradient(180deg,
+      transparent 0px,
+      rgb(0 0 0 / 0.14) 14px,
+      rgb(0 0 0 / 0.62) 28px,
+      rgb(0 0 0 / 0.94) 38px,
+      #000 44px);
+  mask-composite: intersect;
+}
+
+/* DAY MODE PRESET 1 (default: "whisper" · 双段羽化 · 右清左隐):
+   - Full right workspace so left architectural stargate & runway remain ethereally visible
+   - Left ~42% (0% -> 42%): heavy whisper feather (0.06 -> 0.24) — faint silhouette, zero clash with white sidebar
+   - Right ~58% (42% -> 100%): lighter crisp transition so the ENTIRE White Dragon + both wings shine clearly! */
+html[data-astra-glass="active"][data-astra-theme="day"] #astra-main-bg,
+html[data-astra-glass="active"][data-astra-theme="day"][data-astra-day-feather="whisper"] #astra-main-bg {
+  left: var(--astra-main-left, 340px) !important;
+  -webkit-mask-image:
+    linear-gradient(90deg,
+      transparent 0%,
+      rgb(0 0 0 / 0.06) 4%,
+      rgb(0 0 0 / 0.15) 20%,
+      rgb(0 0 0 / 0.23) 34%,
+      rgb(0 0 0 / 0.42) 42%,
+      rgb(0 0 0 / 0.76) 50%,
+      rgb(0 0 0 / 0.97) 58%,
+      #000 63%),
+    linear-gradient(180deg,
+      transparent 0px,
+      transparent 34px,
+      rgb(0 0 0 / 0.20) 64px,
+      rgb(0 0 0 / 0.74) 108px,
+      #000 152px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg,
+      transparent 0%,
+      rgb(0 0 0 / 0.06) 4%,
+      rgb(0 0 0 / 0.15) 20%,
+      rgb(0 0 0 / 0.23) 34%,
+      rgb(0 0 0 / 0.42) 42%,
+      rgb(0 0 0 / 0.76) 50%,
+      rgb(0 0 0 / 0.97) 58%,
+      #000 63%),
+    linear-gradient(180deg,
+      transparent 0px,
+      transparent 34px,
+      rgb(0 0 0 / 0.20) 64px,
+      rgb(0 0 0 / 0.74) 108px,
+      #000 152px);
+  mask-composite: intersect;
+}
+
+/* DAY MODE PRESET 2 ("gallery" · 右侧纯白画廊 · 左半纯留白) */
+html[data-astra-glass="active"][data-astra-theme="day"][data-astra-day-feather="gallery"] #astra-main-bg {
+  left: calc(var(--astra-main-left, 340px) + (100vw - var(--astra-main-left, 340px)) * 0.36) !important;
+  -webkit-mask-image:
+    linear-gradient(90deg,
+      transparent 0%,
+      rgb(0 0 0 / 0.04) 8%,
+      rgb(0 0 0 / 0.22) 19%,
+      rgb(0 0 0 / 0.58) 32%,
+      rgb(0 0 0 / 0.90) 44%,
+      #000 54%),
+    linear-gradient(180deg,
+      transparent 0px,
+      transparent 34px,
+      rgb(0 0 0 / 0.18) 66px,
+      rgb(0 0 0 / 0.70) 114px,
+      #000 164px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg,
+      transparent 0%,
+      rgb(0 0 0 / 0.04) 8%,
+      rgb(0 0 0 / 0.22) 19%,
+      rgb(0 0 0 / 0.58) 32%,
+      rgb(0 0 0 / 0.90) 44%,
+      #000 54%),
+    linear-gradient(180deg,
+      transparent 0px,
+      transparent 34px,
+      rgb(0 0 0 / 0.18) 66px,
+      rgb(0 0 0 / 0.70) 114px,
+      #000 164px);
+  mask-composite: intersect;
+}
+
+/* DAY MODE PRESET 3 ("soft" · 全画布轻羽化 · 星门更清晰) */
+html[data-astra-glass="active"][data-astra-theme="day"][data-astra-day-feather="soft"] #astra-main-bg {
+  left: var(--astra-main-left, 340px) !important;
+  -webkit-mask-image:
+    linear-gradient(90deg,
+      transparent 0%,
+      rgb(0 0 0 / 0.14) 4%,
+      rgb(0 0 0 / 0.34) 22%,
+      rgb(0 0 0 / 0.58) 40%,
+      rgb(0 0 0 / 0.92) 54%,
+      #000 60%),
+    linear-gradient(180deg,
+      transparent 0px,
+      transparent 34px,
+      rgb(0 0 0 / 0.24) 64px,
+      rgb(0 0 0 / 0.78) 108px,
+      #000 148px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg,
+      transparent 0%,
+      rgb(0 0 0 / 0.14) 4%,
+      rgb(0 0 0 / 0.34) 22%,
+      rgb(0 0 0 / 0.58) 40%,
+      rgb(0 0 0 / 0.92) 54%,
+      #000 60%),
+    linear-gradient(180deg,
+      transparent 0px,
+      transparent 34px,
+      rgb(0 0 0 / 0.24) 64px,
+      rgb(0 0 0 / 0.78) 108px,
+      #000 148px);
+  mask-composite: intersect;
+}
+
+/* DAY MODE PRESET 4 ("minimal" · 极轻边缘羽化 · 全幅展示) */
+html[data-astra-glass="active"][data-astra-theme="day"][data-astra-day-feather="minimal"] #astra-main-bg {
+  left: var(--astra-main-left, 340px) !important;
+  -webkit-mask-image:
+    linear-gradient(90deg,
+      transparent 0px,
+      rgb(0 0 0 / 0.30) 28px,
+      rgb(0 0 0 / 0.78) 72px,
+      #000 120px),
+    linear-gradient(180deg,
+      transparent 0px,
+      transparent 34px,
+      rgb(0 0 0 / 0.35) 58px,
+      #000 96px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg,
+      transparent 0px,
+      rgb(0 0 0 / 0.30) 28px,
+      rgb(0 0 0 / 0.78) 72px,
+      #000 120px),
+    linear-gradient(180deg,
+      transparent 0px,
+      transparent 34px,
+      rgb(0 0 0 / 0.35) 58px,
+      #000 96px);
+  mask-composite: intersect;
+}
+
+/* Settings route: fade out smoothly & pause video (0% bleed, 0% GPU/CPU) */
+html[data-astra-glass="active"][data-astra-route="settings"] #astra-main-bg {
+  opacity: 0 !important;
+}
+
+#astra-bg-video {
+  position: absolute !important;
+  inset: -4px !important;
+  width: calc(100% + 8px) !important;
+  height: calc(100% + 8px) !important;
+  object-fit: cover !important;
+  object-position: 60% center !important;
+  opacity: var(--astra-video-opacity, 1) !important;
+  pointer-events: none !important;
+  transition: opacity 280ms ease, filter 320ms ease !important;
+}
+
+/* Day Mode Gallery Framing & Luminous High-Key Tone (full White Dragon + wings on right, ghostly stargate on left) */
+html[data-astra-glass="active"][data-astra-theme="day"] #astra-bg-video {
+  object-position: 8% center !important;
+  opacity: calc(var(--astra-video-opacity, 1) * 0.88) !important;
+  filter: blur(var(--astra-video-blur, 0px)) brightness(var(--astra-day-brightness, 1.02)) contrast(0.94) saturate(0.90) !important;
+}
+
+html[data-astra-glass="active"][data-astra-theme="day"][data-astra-day-feather="gallery"] #astra-bg-video {
+  object-position: 64% center !important;
+  opacity: calc(var(--astra-video-opacity, 1) * 0.86) !important;
+}
+
+html[data-astra-glass="active"][data-astra-theme="day"][data-astra-day-feather="minimal"] #astra-bg-video {
+  object-position: 14% center !important;
+  opacity: calc(var(--astra-video-opacity, 1) * 0.88) !important;
+}
+
+/* Night Mode Calm Museum Exposure */
+html[data-astra-glass="active"][data-astra-theme="night"] #astra-bg-video {
+  object-position: 60% center !important;
+  filter: blur(var(--astra-video-blur, 0px)) brightness(0.88) contrast(0.94) saturate(0.82) !important;
+}
+
+/* Subtle tone veil + light bottom cushion behind composer ONLY */
+#astra-main-veil {
+  position: absolute !important;
+  inset: 0 !important;
+  pointer-events: none !important;
+  transition: background 280ms ease, background-color 280ms ease !important;
+}
+
+html[data-astra-glass="active"][data-astra-theme="day"] #astra-main-veil {
+  background-color: rgb(255 255 255 / var(--astra-veil-alpha, 0.04)) !important;
+  background-image:
+    linear-gradient(0deg,
+      rgb(255 255 255 / 0.78) 0px,
+      rgb(255 255 255 / 0.30) 78px,
+      rgb(255 255 255 / 0.00) 168px) !important;
+}
+
+html[data-astra-glass="active"][data-astra-theme="night"] #astra-main-veil {
+  background-color: rgb(from var(--astra-shell-bg) r g b / var(--astra-veil-alpha, 0.08)) !important;
+  background-image:
+    linear-gradient(0deg,
+      rgb(from var(--astra-shell-bg) r g b / 0.82) 0px,
+      rgb(from var(--astra-shell-bg) r g b / 0.34) 105px,
+      rgb(from var(--astra-shell-bg) r g b / 0.00) 220px) !important;
+}
+
+/* Soft subtle ambient elevation on native composer */
+html[data-astra-glass="active"][data-astra-theme="day"] [data-astra-main-host="1"] [class*="composer"]:has(textarea),
+html[data-astra-glass="active"][data-astra-theme="day"] [data-astra-main-host="1"] [class*="composer"]:has([contenteditable="true"]) {
+  filter: drop-shadow(0 8px 22px rgb(30 48 72 / 0.07));
+}
+
+html[data-astra-glass="active"][data-astra-theme="night"] [data-astra-main-host="1"] [class*="composer"]:has(textarea),
+html[data-astra-glass="active"][data-astra-theme="night"] [data-astra-main-host="1"] [class*="composer"]:has([contenteditable="true"]) {
+  filter: drop-shadow(0 10px 28px rgb(0 0 0 / 0.40));
+}
+
+/* Clear ONLY the opaque scroll top-fade band inside main column */
+html[data-astra-glass="active"]:not([data-astra-route="settings"]) [data-astra-main-host="1"] :is(
+  .app-shell-main-content-top-fade,
+  [data-app-shell-main-content-top-fade]:not(:has(*)),
+  [class*="MainContentTopFade"]
+),
+html[data-astra-glass="active"]:not([data-astra-route="settings"]) [data-astra-main-host="1"] div[aria-hidden="true"].pointer-events-none[class*="--app-shell-content-fade"]:empty {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Keep chat user bubbles gently frosted */
+html[data-astra-glass="active"][data-astra-theme="day"] [data-astra-main-host="1"] [class*="bg-user-message"] {
+  background-color: rgb(255 255 255 / 0.90) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+html[data-astra-glass="active"][data-astra-theme="night"] [data-astra-main-host="1"] [class*="bg-user-message"] {
+  background-color: rgb(from var(--astra-shell-bg) r g b / 0.86) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+html[data-astra-glass="paused"] #astra-main-bg {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}

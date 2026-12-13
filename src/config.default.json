@@ -1,0 +1,10 @@
+{
+    "dayBrightness":  1.02,
+    "enabled":  true,
+    "theme":  "day",
+    "surfaceAlpha":  0.04,
+    "dayFeatherStyle":  "whisper",
+    "sidebarAlpha":  0.48,
+    "glassBlurPx":  0,
+    "videoOpacity":  1
+}
